@@ -86,3 +86,26 @@ test('上传的菜品图片保存在服务器并可访问', async (context) => {
   assert.equal(imageResponse.headers.get('content-type'), 'image/png')
   assert.deepEqual(Buffer.from(await imageResponse.arrayBuffer()), image)
 })
+
+test('主屏幕 manifest 与图标资源可正常访问且使用相对路径', async (context) => {
+  const temporaryDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'family-menu-pwa-'))
+  const dataFile = path.join(temporaryDirectory, 'state.json')
+  const running = await startServer(dataFile)
+  context.after(() => fs.rm(temporaryDirectory, { recursive: true, force: true }))
+  context.after(() => new Promise((resolve) => running.server.close(resolve)))
+
+  const manifestResponse = await fetch(`${running.baseUrl}/manifest.webmanifest`)
+  assert.equal(manifestResponse.status, 200)
+  assert.match(manifestResponse.headers.get('content-type'), /^application\/manifest\+json/)
+  const manifest = await manifestResponse.json()
+  assert.equal(manifest.start_url, './')
+  assert.equal(manifest.scope, './')
+  assert.ok(manifest.icons.every((icon) => !icon.src.startsWith('/')))
+
+  for (const iconPath of ['/icons/apple-touch-icon.png', '/icons/icon-192.png', '/icons/icon-512.png']) {
+    const iconResponse = await fetch(`${running.baseUrl}${iconPath}`)
+    assert.equal(iconResponse.status, 200)
+    assert.equal(iconResponse.headers.get('content-type'), 'image/png')
+    assert.ok((await iconResponse.arrayBuffer()).byteLength > 0)
+  }
+})

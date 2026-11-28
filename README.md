@@ -38,15 +38,25 @@ docker compose down
 node server.js
 ```
 
+## 添加到手机主屏幕
+
+1. 在手机 Safari（或支持 PWA 的浏览器）中打开服务地址（已部署网址，或同一局域网下的 `http://电脑的局域网IP:3000`；Mac 可通过 `ipconfig getifaddr en0` 查看 Wi-Fi 地址）。
+2. 点“共享”→“添加到主屏幕”，名称使用“家常菜单”；如看到“作为网页 App 打开”选项，保持开启后点“添加”。
+
+网站已配置专用主屏幕 PNG 图标与独立窗口模式，并采用相对路径以同时兼容根路径与子路径部署。已有旧入口如未更新图标，可移除后重新添加。此入口需要连接服务器，不提供离线使用。
+
 ## 文件结构
 
 ```text
 family-menu/
-├── index.html   # 页面结构
-├── styles.css   # 页面样式
-├── app.js       # 菜谱、选菜和食材汇总逻辑
-├── server.js    # 静态页面、菜单 API 和服务端持久化
-├── data/        # 服务端数据目录（运行后生成）
+├── index.html           # 页面结构
+├── styles.css           # 页面样式
+├── app.js               # 菜谱、选菜和食材汇总逻辑
+├── server.js            # 静态页面、菜单 API 和服务端持久化
+├── tutorial.js          # 抖音/哔哩哔哩教程链接解析
+├── manifest.webmanifest # PWA 主屏幕清单
+├── icons/               # 主屏幕图标
+├── data/                # 服务端数据目录（运行后生成）
 ├── Dockerfile
 └── compose.yaml
 ```
